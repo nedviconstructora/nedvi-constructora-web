@@ -303,6 +303,18 @@
         position: absolute; right: 12px; bottom: 12px; background: rgba(6, 13, 28, .78); color: #fff;
         font-weight: 800; font-size: .84rem; padding: 6px 11px; border-radius: 999px; letter-spacing: .04em;
       }
+      .lb-tag {
+        position: absolute; left: 12px; top: 12px; z-index: 2;
+        font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+        padding: 6px 12px; border-radius: 999px;
+      }
+      .lb-tag-antes { background: #fbbf24; color: #451a03; }
+      .lb-tag-despues { background: #4ade80; color: #052e16; }
+      .lb-thumb-tag {
+        position: absolute; left: 6px; bottom: 6px; z-index: 2;
+        font-weight: 800; font-size: .66rem; letter-spacing: .06em; text-transform: uppercase;
+        padding: 3px 8px; border-radius: 999px;
+      }
       .lb-caption { padding: 14px 22px 4px; color: #d5e1f4; font-size: .96rem; min-height: 28px; }
       @media (max-width: 620px) { .lb-caption { padding-left: 14px; padding-right: 14px; } }
       .lb-thumbs { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 22px 6px; }
@@ -706,6 +718,17 @@
                 </span>
               </figcaption>
             </button>
+            <button type="button" class="work reveal" data-gallery="tanque" aria-haspopup="dialog" aria-label="Ver más fotos del proyecto Mantenimiento a tanques criogénicos">
+              <img src="assets/1111111.jpeg" alt="Tanque criogénico de oxígeno líquido limpio y pintado de blanco" loading="lazy" />
+              <figcaption>
+                <strong>Mantenimiento a tanques criogénicos</strong>
+                <span>Limpieza y pintura de tanques criogénicos</span>
+                <span class="work-meta">
+                  <span class="work-count"><i data-lucide="images"></i> 6 fotos</span>
+                  <span class="work-open">Ver fotos del proyecto <i data-lucide="arrow-right"></i></span>
+                </span>
+              </figcaption>
+            </button>
           </div>
         </div>
       </section>
@@ -927,6 +950,7 @@
         </div>
         <div class="lb-stage">
           <img id="lbImg" src="assets/renderizados-portada.jpg" alt="" />
+          <span class="lb-tag" id="lbTag" hidden></span>
           <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Foto anterior"><i data-lucide="chevron-left"></i></button>
           <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Foto siguiente"><i data-lucide="chevron-right"></i></button>
           <span class="lb-counter" id="lbCounter">1 / 4</span>
@@ -1026,6 +1050,19 @@
             { src: 'assets/bloque-oficinas-nave.jpg', alt: 'Vista general del bloque completo de oficinas desde el piso de la nave', caption: 'Vista general: oficinas terminadas de planta baja dentro de la nave.' },
             { src: 'assets/oficinas-terminadas-planta-baja.jpg', alt: 'Sala de juntas con mesa, sillas de colores y ventanal hacia la nave', caption: 'Sala de juntas con ventanal hacia el área de producción.' }
           ]
+        },
+        tanque: {
+          title: 'Mantenimiento a tanques criogénicos',
+          desc: 'Limpieza y pintura de tanque criogénico de oxígeno líquido',
+          quote: 'Hola NEDVI, quiero cotizar el mantenimiento de un tanque criogénico.',
+          photos: [
+            { src: 'assets/WhatsApp%20Image%202026-11-30%20at%2012.28.35%20PM.jpeg', alt: 'Detalle superior del tanque criogénico con el logotipo de CRYOINFRA', caption: 'Antes: detalle del logotipo CRYOINFRA en la parte superior.', tag: 'Antes' },
+            { src: 'assets/WhatsApp%20Isadmage%202026-11-30%20at%2012.28.36%20PM.jpeg', alt: 'Trabajador en plataforma elevadora limpiando la parte superior del tanque criogénico', caption: 'Antes: limpieza de la parte superior con plataforma elevadora.', tag: 'Antes' },
+            { src: 'assets/ds.jpeg', alt: 'Plataforma elevadora en la parte superior del tanque durante el mantenimiento', caption: 'Antes: trabajo en altura sobre el tanque.', tag: 'Antes' },
+            { src: 'assets/wqeqweqweqwe.jpeg', alt: 'Trabajador en plataforma elevadora limpiando el tanque criogénico', caption: 'Antes: limpieza del tanque con plataforma elevadora.', tag: 'Antes' },
+            { src: 'assets/1111111.jpeg', alt: 'Tanque criogénico de oxígeno líquido limpio y pintado de blanco, vista frontal', caption: 'Después: tanque limpio y pintado, vista frontal.', tag: 'Después' },
+            { src: 'assets/222222222.jpeg', alt: 'Tanque criogénico terminado junto al vaporizador', caption: 'Después: tanque terminado junto al vaporizador.', tag: 'Después' }
+          ]
         }
       };
       var lightbox = document.getElementById('lightbox');
@@ -1036,6 +1073,7 @@
       var lbCounter = document.getElementById('lbCounter');
       var lbThumbs = document.getElementById('lbThumbs');
       var lbQuote = document.getElementById('lbQuote');
+      var lbTag = document.getElementById('lbTag');
       var lbCloseBtn = document.getElementById('lbClose');
       var currentGallery = null;
       var currentIndex = 0;
@@ -1047,6 +1085,13 @@
         lbImg.src = photo.src;
         lbImg.alt = photo.alt;
         lbCaption.textContent = photo.caption;
+        if (photo.tag) {
+          lbTag.textContent = photo.tag;
+          lbTag.hidden = false;
+          lbTag.className = 'lb-tag ' + (photo.tag === 'Antes' ? 'lb-tag-antes' : 'lb-tag-despues');
+        } else {
+          lbTag.hidden = true;
+        }
         lbCounter.textContent = (currentIndex + 1) + ' / ' + currentGallery.photos.length;
         var thumbs = lbThumbs.querySelectorAll('.lb-thumb');
         thumbs.forEach(function (t, i) {
@@ -1066,6 +1111,12 @@
           im.alt = '';
           im.loading = 'lazy';
           b.appendChild(im);
+          if (photo.tag) {
+            var tg = document.createElement('span');
+            tg.className = 'lb-thumb-tag ' + (photo.tag === 'Antes' ? 'lb-tag-antes' : 'lb-tag-despues');
+            tg.textContent = photo.tag;
+            b.appendChild(tg);
+          }
           b.addEventListener('click', function () { currentIndex = i; renderLbPhoto(); });
           lbThumbs.appendChild(b);
         });
